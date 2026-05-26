@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';">
+  <title>CodeWhale Desktop</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 左侧边栏 -->
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <span class="logo">🐋</span>
+        <span class="title">CodeWhale</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-panel="chat">
+          <span class="nav-icon">💬</span>
+          <span class="nav-label">对话</span>
+        </button>
+        <button class="nav-item" data-panel="files">
+          <span class="nav-icon">📁</span>
+          <span class="nav-label">文件</span>
+        </button>
+        <button class="nav-item" data-panel="tasks">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label">任务</span>
+        </button>
+        <button class="nav-item" data-panel="tools">
+          <span class="nav-icon">🔧</span>
+          <span class="nav-label">工具</span>
+        </button>
+        <button class="nav-item" data-panel="settings">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">设置</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-indicator" id="status-indicator">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="status-text">就绪</span>
+        </div>
+        <div class="version">v0.1.0</div>
+      </div>
+    </aside>
+
+    <!-- 主区域 -->
+    <main id="main-content">
+      <!-- 对话面板 -->
+      <section id="panel-chat" class="panel active">
+        <div class="panel-header">
+          <h2>对话</h2>
+          <div class="header-actions">
+            <button class="btn-icon" id="btn-new-chat" title="新对话">➕</button>
+          </div>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+          <div class="welcome">
+            <div class="welcome-icon">🐋</div>
+            <h2>CodeWhale Desktop</h2>
+            <p>Windows 原生 AI 代理工具</p>
+            <div class="welcome-hints">
+              <div class="hint" onclick="sendQuickPrompt('帮我列出当前工作目录的文件')">
+                <span class="hint-icon">📁</span>
+                <span>列出目录文件</span>
+              </div>
+              <div class="hint" onclick="sendQuickPrompt('在当前目录创建一个 hello.txt 文件')">
+                <span class="hint-icon">✏️</span>
+                <span>创建文件</span>
+              </div>
+              <div class="hint" onclick="sendQuickPrompt('搜索当前目录中包含 import 的文件')">
+                <span class="hint-icon">🔍</span>
+                <span>搜索文件内容</span>
+              </div>
+              <div class="hint" onclick="sendQuickPrompt('我的工作目录是什么？')">
+                <span class="hint-icon">ℹ️</span>
+                <span>查看信息</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <div class="input-wrapper">
+            <textarea id="chat-input" rows="1" placeholder="输入指令，或输入工具名直接调用..."></textarea>
+            <button id="btn-send" class="btn-send" title="发送">➤</button>
+          </div>
+          <div class="input-toolbar">
+            <span id="input-status" class="input-status"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 文件面板 -->
+      <section id="panel-files" class="panel">
+        <div class="panel-header">
+          <h2>文件浏览器</h2>
+          <button class="btn-icon" id="btn-refresh-files" title="刷新">🔄</button>
+        </div>
+        <div class="file-browser">
+          <div class="file-path-bar">
+            <span id="current-dir-path">加载中...</span>
+            <button class="btn-small" id="btn-change-dir">切换</button>
+          </div>
+          <div class="file-list" id="file-list">
+            <div class="loading">加载中...</div>
+          </div>
+          <div class="file-preview" id="file-preview">
+            <div class="preview-header">
+              <span id="preview-filename"></span>
+              <button class="btn-small" id="btn-close-preview">✕</button>
+            </div>
+            <pre id="preview-content"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 任务面板 -->
+      <section id="panel-tasks" class="panel">
+        <div class="panel-header">
+          <h2>任务</h2>
+        </div>
+        <div class="tasks-content">
+          <div class="task-list" id="task-list">
+            <div class="empty-state">暂无任务</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 工具面板 -->
+      <section id="panel-tools" class="panel">
+        <div class="panel-header">
+          <h2>工具列表</h2>
+        </div>
+        <div class="tools-grid" id="tools-grid">
+          <div class="loading">加载中...</div>
+        </div>
+      </section>
+
+      <!-- 设置面板 -->
+      <section id="panel-settings" class="panel">
+        <div class="panel-header">
+          <h2>设置</h2>
+        </div>
+        <div class="settings-content">
+          <div class="settings-section">
+            <h3>LLM 配置</h3>
+            <div class="form-group">
+              <label>API Key</label>
+              <input type="password" id="setting-apikey" placeholder="sk-...">
+            </div>
+            <div class="form-group">
+              <label>API 地址</label>
+              <input type="text" id="setting-baseurl" placeholder="https://api.deepseek.com">
+            </div>
+            <div class="form-group">
+              <label>模型</label>
+              <input type="text" id="setting-model" placeholder="deepseek-chat">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>最大 Token</label>
+                <input type="number" id="setting-maxtokens" value="4096">
+              </div>
+              <div class="form-group">
+                <label>温度</label>
+                <input type="number" id="setting-temperature" value="0.7" min="0" max="2" step="0.1">
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>工具权限</h3>
+            <div class="form-group checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="perm-filewrite" checked>
+                <span>文件写入</span>
+              </label>
+            </div>
+            <div class="form-group checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="perm-shell">
+                <span>Shell 命令执行 <span class="danger-badge">危险</span></span>
+              </label>
+            </div>
+            <div class="form-group checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="perm-network">
+                <span>网络请求</span>
+              </label>
+            </div>
+            <div class="form-group checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="perm-code">
+                <span>代码执行 <span class="danger-badge">危险</span></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>工作目录</h3>
+            <div class="form-group dir-selector">
+              <input type="text" id="setting-workdir" readonly>
+              <button id="btn-select-workdir">浏览...</button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>关于</h3>
+            <p class="about-text">CodeWhale Desktop v0.1.0</p>
+            <p class="about-text">基于 Electron 构建，原生 Windows 支持</p>
+          </div>
+
+          <div class="settings-actions">
+            <button id="btn-save-settings" class="btn-primary">保存设置</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
